@@ -34,4 +34,4 @@ def validate_event(raw: dict) -> Event:
       - duration_ms, if given, is a non-negative int
     """
     # TODO: implement. Raise ValidationError with a helpful message on bad input.
-    raise NotImplementedError
+    return Event(**raw)
