@@ -1,5 +1,5 @@
 """Event model and validation."""
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 
 EVENT_TYPES = {"run_start", "run_end", "tool_call", "llm_call", "error"}
@@ -21,7 +21,7 @@ class Event:
     duration_ms: int | None = None
     timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     data: dict = field(default_factory=dict)
-
+ALLOWED = {f.name for f in fields(Event)}
 
 def validate_event(raw: dict) -> Event:
     """Turn a raw dict into a validated Event.
@@ -33,9 +33,12 @@ def validate_event(raw: dict) -> Event:
       - tool_call events must have a `tool`
       - duration_ms, if given, is a non-negative int
     """
+    for key in raw:
+        if key not in ALLOWED:
+            raise ValidationError(f"unknown field: {key}")
     for field in REQUIRED:
-        if field not in raw or not isinstance(raw[field],str) or raw[field] == "":
-            raise ValidationError(f"missing required field: {field}")
+        if field not in raw or not isinstance(raw[field], str) or raw[field] == "":
+            raise ValidationError(f"must be non-empty text: {field}")
     if raw["event_type"] not in EVENT_TYPES:
         raise ValidationError(f"unknown event_type: {raw['event_type']}")
     if "status" in raw and raw["status"] not in STATUSES:
