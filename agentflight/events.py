@@ -33,7 +33,6 @@ def validate_event(raw: dict) -> Event:
       - tool_call events must have a `tool`
       - duration_ms, if given, is a non-negative int
     """
-    # TODO: implement. Raise ValidationError with a helpful message on bad input.
     for field in REQUIRED:
         if field not in raw:
             raise ValidationError(f"missing required field: {field}")
@@ -45,7 +44,7 @@ def validate_event(raw: dict) -> Event:
         raise ValidationError(f"tool_call events need a tool")
     if "duration_ms" in raw:
         value = raw["duration_ms"]
-        if not isinstance(value, int):
+        if isinstance(value, bool) or not isinstance(value, int):
             raise ValidationError("duration_ms must be a whole number")
         if value < 0:
             raise ValidationError("duration_ms can't be negative")
