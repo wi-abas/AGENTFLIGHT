@@ -41,4 +41,12 @@ def validate_event(raw: dict) -> Event:
         raise ValidationError(f"unknown event_type: {raw['event_type']}")
     if "status" in raw and raw["status"] not in STATUSES:
         raise ValidationError(f"unknown status: {raw['status']}")
+    if raw["event_type"] == "tool_call" and "tool" not in raw:
+        raise ValidationError(f"tool_call events need a tool")
+    if "duration_ms" in raw:
+        value = raw["duration_ms"]
+        if not isinstance(value, int):
+            raise ValidationError("duration_ms must be a whole number")
+        if value < 0:
+            raise ValidationError("duration_ms can't be negative")
     return Event(**raw)
