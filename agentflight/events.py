@@ -39,4 +39,6 @@ def validate_event(raw: dict) -> Event:
             raise ValidationError(f"missing required field: {field}")
     if raw["event_type"] not in EVENT_TYPES:
         raise ValidationError(f"unknown event_type: {raw['event_type']}")
+    if "status" in raw and raw["status"] not in STATUSES:
+        raise ValidationError(f"unknown status: {raw['status']}")
     return Event(**raw)
