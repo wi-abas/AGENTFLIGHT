@@ -34,4 +34,9 @@ def validate_event(raw: dict) -> Event:
       - duration_ms, if given, is a non-negative int
     """
     # TODO: implement. Raise ValidationError with a helpful message on bad input.
+    for field in REQUIRED:
+        if field not in raw:
+            raise ValidationError(f"missing required field: {field}")
+    if raw["event_type"] not in EVENT_TYPES:
+        raise ValidationError(f"unknown event_type: {raw['event_type']}")
     return Event(**raw)
